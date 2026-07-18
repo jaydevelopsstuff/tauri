@@ -25,8 +25,9 @@ use tauri_runtime::{
   monitor::Monitor,
   webview::{DetachedWebview, DownloadEvent, PendingWebview, WebviewIpcHandler},
   window::{
-    CursorIcon, DetachedWindow, DetachedWindowWebview, DragDropEvent, PendingWindow, RawWindow,
-    WebviewEvent, WindowBuilder, WindowBuilderBase, WindowEvent, WindowId, WindowSizeConstraints,
+    CursorIcon, DetachedWindow, DetachedWindowWebview, DragDropEvent, DragMode, PendingWindow,
+    RawWindow, WebviewEvent, WindowBuilder, WindowBuilderBase, WindowEvent, WindowId,
+    WindowSizeConstraints,
   },
   Cookie, DeviceEventFilter, Error, EventLoopProxy, ExitRequestedEventAction, Icon,
   ProgressBarState, ProgressBarStatus, Result, RunEvent, Runtime, RuntimeHandle, RuntimeInitArgs,
@@ -4877,9 +4878,15 @@ You may have it installed on another user account, but it is not available for t
         WryDragDropEvent::Drop {
           paths,
           position: (x, y),
+          mode,
         } => DragDropEvent::Drop {
           paths,
           position: PhysicalPosition::new(x as _, y as _),
+          mode: match mode {
+            Some(wry::DragMode::Copy) => DragMode::Copy,
+            Some(wry::DragMode::Move) => DragMode::Move,
+            Some(_) | None => DragMode::Unknown,
+          },
         },
         WryDragDropEvent::Leave => DragDropEvent::Leave,
         _ => unimplemented!(),

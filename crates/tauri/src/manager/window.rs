@@ -12,8 +12,7 @@ use std::{
 use serde::Serialize;
 use tauri_runtime::{
   dpi::{PhysicalPosition, PhysicalSize},
-  window::WindowBuilder,
-  window::{DetachedWindow, DragDropEvent, PendingWindow},
+  window::{DetachedWindow, DragDropEvent, DragMode, PendingWindow, WindowBuilder},
 };
 
 use crate::{
@@ -161,6 +160,8 @@ pub(crate) struct DragDropPayload<'a> {
   #[serde(skip_serializing_if = "Option::is_none")]
   pub paths: Option<&'a Vec<PathBuf>>,
   pub position: &'a PhysicalPosition<f64>,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub mode: Option<&'a DragMode>,
 }
 
 fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) -> crate::Result<()> {
@@ -200,6 +201,7 @@ fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) -> crate
         let payload = DragDropPayload {
           paths: Some(paths),
           position,
+          mode: None,
         };
 
         if window.is_webview_window() {
@@ -217,6 +219,7 @@ fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) -> crate
         let payload = DragDropPayload {
           position,
           paths: None,
+          mode: None,
         };
         if window.is_webview_window() {
           // use underlying manager, otherwise have to recheck EventName
@@ -229,7 +232,11 @@ fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) -> crate
           window.emit_to_window(DRAG_OVER_EVENT, &payload)?
         }
       }
-      DragDropEvent::Drop { paths, position } => {
+      DragDropEvent::Drop {
+        paths,
+        position,
+        mode,
+      } => {
         let scopes = window.state::<Scopes>();
         for path in paths {
           if path.is_file() {
@@ -241,6 +248,7 @@ fn on_window_event<R: Runtime>(window: &Window<R>, event: &WindowEvent) -> crate
         let payload = DragDropPayload {
           paths: Some(paths),
           position,
+          mode: Some(mode),
         };
 
         if window.is_webview_window() {

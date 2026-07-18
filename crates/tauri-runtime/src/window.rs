@@ -113,9 +113,28 @@ pub enum DragDropEvent {
     paths: Vec<PathBuf>,
     /// The position of the mouse cursor.
     position: dpi::PhysicalPosition<f64>,
+    /// The mode of the drag operation.
+    ///
+    /// Specific drag modes are only supported on macOS. This will
+    /// be [`DragMode::Unknown`] if on another platform, or if the
+    /// drag mode returned by macOS is not one of the known variants
+    /// specified in [`DragMode`].
+    mode: DragMode,
   },
   /// The drag operation has been cancelled or left the window.
   Leave,
+}
+
+/// A drag operation mode.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, Default, Serialize)]
+pub enum DragMode {
+  /// The drag operation mode was unrecognized or is not supported
+  /// on the current platform.
+  #[default]
+  Unknown,
+  Copy,
+  Move,
 }
 
 /// Describes the appearance of the mouse cursor.
