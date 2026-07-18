@@ -708,6 +708,7 @@ fn on_webview_event<R: Runtime>(webview: &Webview<R>, event: &WebviewEvent) -> c
         let payload = DragDropPayload {
           paths: Some(paths),
           position,
+          mode: None,
         };
         webview.emit_to_webview(DRAG_ENTER_EVENT, &payload)?
       }
@@ -715,10 +716,15 @@ fn on_webview_event<R: Runtime>(webview: &Webview<R>, event: &WebviewEvent) -> c
         let payload = DragDropPayload {
           position,
           paths: None,
+          mode: None,
         };
         webview.emit_to_webview(DRAG_OVER_EVENT, &payload)?
       }
-      DragDropEvent::Drop { paths, position } => {
+      DragDropEvent::Drop {
+        paths,
+        position,
+        mode,
+      } => {
         let scopes = webview.state::<Scopes>();
         for path in paths {
           if path.is_file() {
@@ -730,6 +736,7 @@ fn on_webview_event<R: Runtime>(webview: &Webview<R>, event: &WebviewEvent) -> c
         let payload = DragDropPayload {
           paths: Some(paths),
           position,
+          mode: Some(mode),
         };
         webview.emit_to_webview(DRAG_DROP_EVENT, &payload)?
       }
