@@ -135,6 +135,7 @@ pub enum DragMode {
   Unknown,
   Copy,
   Move,
+  MacOSOther(usize),
 }
 
 /// Describes the appearance of the mouse cursor.

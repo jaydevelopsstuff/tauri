@@ -4885,6 +4885,7 @@ You may have it installed on another user account, but it is not available for t
           mode: match mode {
             Some(wry::DragMode::Copy) => DragMode::Copy,
             Some(wry::DragMode::Move) => DragMode::Move,
+            Some(wry::DragMode::MacOSOther(code)) => DragMode::MacOSOther(code),
             Some(_) | None => DragMode::Unknown,
           },
         },
